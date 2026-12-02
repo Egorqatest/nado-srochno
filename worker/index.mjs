@@ -1,4 +1,4 @@
-const MAX_PLAYERS = 12;
+cthis.attack(meta);this.attack(meta, event);onst MAX_PLAYERS = 12;
 const W = 1200, H = 680, TICK_MS = 50;
 const ENEMIES = {
   parents: { hp: 25, speed: 72, size: 17, score: 10 }, documents: { hp: 38, speed: 43, size: 20, score: 15 },
@@ -12,7 +12,7 @@ export default { async fetch(request, env) { const url = new URL(request.url); i
 export class GameRoom {
   constructor(state) { this.state = state; this.clients = new Map(); this.game = null; this.interval = null; for (const socket of state.getWebSockets()) { const meta = socket.deserializeAttachment(); if (meta) this.clients.set(socket, meta); } }
   async fetch() { if (this.clients.size >= MAX_PLAYERS) return new Response("Комната заполнена", { status: 429, headers: cors() }); const pair = new WebSocketPair(); const [client, server] = Object.values(pair); this.state.acceptWebSocket(server); const meta = { clientId: crypto.randomUUID(), roleId: null }; server.serializeAttachment(meta); this.clients.set(server, meta); this.send(server, { type: "connected", clientId: meta.clientId, maxPlayers: MAX_PLAYERS }); this.broadcastRoster(); if (this.game) this.snapshot(server); return new Response(null, { status: 101, webSocket: client, headers: cors() }); }
-  webSocketMessage(socket, message) { let event; try { event = JSON.parse(typeof message === "string" ? message : new TextDecoder().decode(message)); } catch { return; } const meta = this.clients.get(socket); if (!meta) return; if (event.type === "claim-role") this.claimRole(socket, meta, event.roleId); if (event.type === "start" && meta.roleId !== null && !this.game) this.startMatch(); if (event.type === "input" && this.game) this.input(meta, event); if (event.type === "attack" && this.game) this.attack(meta); }
+  webSocketMessage(socket, message) { let event; try { event = JSON.parse(typeof message === "string" ? message : new TextDecoder().decode(message)); } catch { return; } const meta = this.clients.get(socket); if (!meta) return; if (event.type === "claim-role") this.claimRole(socket, meta, event.roleId); if (event.type === "start" && meta.roleId !== null && !this.game) this.startMatch(); if (event.type === "input" && this.game) this.input(meta, event); if (event.type === "attack" && this.game) this.attack(meta, event); }
   webSocketClose(socket) { this.clients.delete(socket); this.broadcastRoster(); if (!this.clients.size) this.stopClock(); }
   webSocketError(socket) { this.clients.delete(socket); this.broadcastRoster(); }
   claimRole(socket, meta, roleId) { if (!Number.isInteger(roleId) || roleId < 0 || roleId >= MAX_PLAYERS || this.game) return; if ([...this.clients.values()].some(c => c.roleId === roleId && c.clientId !== meta.clientId)) return this.send(socket, { type: "error", message: "Этого персонажа уже разобрали" }); meta.roleId = roleId; socket.serializeAttachment(meta); this.broadcastRoster(); }
