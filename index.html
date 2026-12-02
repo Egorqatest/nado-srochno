@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#fffdf2" />
+    <title>НАДО СРОЧНО — Релиз 3.6.0</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="site-shell">
+      <header class="masthead">
+        <a class="brand" href="#" aria-label="НАДО СРОЧНО — на главный экран"><span>DS</span> НАДО СРОЧНО</a>
+        <p class="release-label">СПЕЦОПЕРАЦИЯ: РЕЛИЗ 3.6.0</p>
+      </header>
+
+      <section id="lobby" class="lobby" aria-labelledby="game-title">
+        <div class="title-card">
+          <p class="eyebrow">КОМАНДНЫЙ РЕЙД · 1–12 ИГРОКОВ</p>
+          <h1 id="game-title">НАДО<br /><em>СРОЧНО</em></h1>
+          <p class="lede">Соберите команду DS, отбейте сервисы и докатите мобильный релиз до прода. До конца перемены.</p>
+          <div class="route" aria-label="Маршрут релиза">
+            <span>DEV</span><b>→</b><span>STAGE</span><b>→</b><span>PROD</span>
+          </div>
+        </div>
+
+        <div class="roster-card">
+          <div class="roster-heading">
+            <div>
+              <p class="eyebrow">СОБЕРИ КОМАНДУ</p>
+              <h2>Выбери своего</h2>
+            </div>
+            <p id="selected-status" class="selected-status">никто не выбран</p>
+          </div>
+          <div class="room-bar">
+            <label for="room-code">Комната</label>
+            <input id="room-code" maxlength="6" autocomplete="off" spellcheck="false" placeholder="AB12CD" aria-label="Код комнаты" />
+            <button id="room-button" type="button">СОЗДАТЬ</button>
+          </div>
+          <p id="room-status" class="room-status">Локальная тренировка · подключите сервер для общей комнаты</p>
+          <div id="character-grid" class="character-grid" aria-label="Выбор персонажа"></div>
+          <button id="start-button" class="primary-button" disabled>НАЧАТЬ ОПЕРАЦИЮ <span>↗</span></button>
+          <p class="hint">Выберите свободного персонажа. В сетевой комнате его нельзя забрать одновременно с кем-то ещё.</p>
+        </div>
+      </section>
+
+      <section id="game-screen" class="game-screen hidden" aria-label="Игровое поле">
+        <div class="hud">
+          <div class="hud-main"><span id="phase-tag" class="phase-tag">DEV · ВОЛНА 1</span><strong id="objective">Докатить релиз 3.6.0</strong></div>
+          <div class="hud-right"><span id="enemy-count">Врагов: 0</span><button id="sound-button" class="sound-button" aria-pressed="true">♪ ЗВУК</button><button id="leave-button" class="leave-button">Выйти</button></div>
+        </div>
+        <div class="arena-wrap">
+          <canvas id="game" width="1200" height="680" aria-label="Арена игры"></canvas>
+          <div id="start-overlay" class="start-overlay">
+            <p class="eyebrow">ГОТОВ?</p>
+            <h2>НЕ ЛОМАЙ ПРОД</h2>
+            <p>WASD / стрелки — движение<br />Пробел — способность</p>
+            <button id="play-button" class="primary-button">ПОЕХАЛИ <span>↗</span></button>
+          </div>
+          <div id="result-overlay" class="result-overlay hidden"></div>
+        </div>
+        <div class="controls"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> движение</span><span><kbd>Пробел</kbd> способность</span><span id="ability-hint">—</span></div>
+      </section>
+    </main>
+    <script src="config.js"></script>
+    <script type="module" src="game.js"></script>
+  </body>
+</html>
