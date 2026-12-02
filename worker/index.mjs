@@ -1,4 +1,4 @@
-cthis.attack(meta);this.attack(meta, event);onst MAX_PLAYERS = 12;
+const MAX_PLAYERS = 12;
 const W = 1200, H = 680, TICK_MS = 50;
 const ENEMIES = {
   parents: { hp: 25, speed: 72, size: 17, score: 10 }, documents: { hp: 38, speed: 43, size: 20, score: 15 },
