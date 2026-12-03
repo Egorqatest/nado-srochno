@@ -37,7 +37,17 @@ roomInput.addEventListener("input", () => { roomInput.value = roomInput.value.to
 roomInput.addEventListener("keydown", (event) => { if (event.key === "Enter") connectRoom(); });
 if (roomFromUrl) { try { const savedRoleId = Number(sessionStorage.getItem("nado-role-id")); if (Number.isInteger(savedRoleId) && roles[savedRoleId]) { selectRole(roles[savedRoleId], roleButtons[savedRoleId]); queueMicrotask(() => connectRoom(true)); } } catch {} }
 function openGame() { lobby.classList.add("hidden"); screen.classList.remove("hidden"); $("ability-hint").textContent = `${chosen.icon} ${chosen.ability}`; drawIdle(); }
-startButton.onclick = openGame;
+// A room must start on the Worker, not merely open the starter overlay on the
+// clicker's browser.  The Worker snapshot will then start every participant.
+startButton.onclick = () => {
+  if (socket?.readyState === WebSocket.OPEN) {
+    startButton.disabled = true;
+    setRoomStatus("Запускаю операцию для всей команды…", "online");
+    socket.send(JSON.stringify({ type: "start" }));
+    return;
+  }
+  openGame();
+};
 
 const canvas = $("game"), ctx = canvas.getContext("2d"); const W = canvas.width, H = canvas.height; const keys = new Set();
 let audioOn = true, running = false, animationId, lastTime = 0, player, mob = [], shots = [], bossShots = [], particles = [], phase = 0, wave = 0, waveTimer = 0, score = 0, cooldown = 0, invincible = 0, ended = false, lastHud = "", musicContext, musicTimer, musicMode = "";
@@ -46,7 +56,13 @@ function resetGame() { player = {x:W/2,y:H/2,hp:100,maxHp:100, angle:0, color:ch
 function drawIdle() { resetGame(); draw(); }
 function updateHud() { const current = phases[Math.min(phase,2)], phaseText = current ? `${current.name} · ВОЛНА ${wave + 1}` : "PROD · БОСС", enemiesText = `Врагов: ${mob.length}`, next = `${phaseText}|${enemiesText}`; if (next === lastHud) return; lastHud = next; $("phase-tag").textContent = phaseText; $("enemy-count").textContent = enemiesText; }
 function startMatch() { $("start-overlay").classList.add("hidden"); resetGame(); running=true; if (!(socket?.readyState === WebSocket.OPEN)) spawnWave(); lastTime=performance.now(); animationId=requestAnimationFrame(loop); tone(440,.07); }
-$("play-button").onclick = () => { startMatch(); if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: "start" })); };
+$("play-button").onclick = () => {
+  if (socket?.readyState === WebSocket.OPEN) {
+    socket.send(JSON.stringify({ type: "start" }));
+    return;
+  }
+  startMatch();
+};
 $("leave-button").onclick = leaveGame; $("sound-button").onclick=()=>{audioOn=!audioOn; if(!audioOn)stopMusic(); else if(running)syncMusic(); $("sound-button").setAttribute("aria-pressed",String(audioOn)); $("sound-button").textContent=audioOn?"♪ ЗВУК":"× ЗВУК";};
 function leaveGame() { wantsRoom=false; clearTimeout(reconnectTimer); socket?.close(1000, "Игрок вышел"); socket=null; cancelAnimationFrame(animationId); stopMusic(); running=false; networkGame=null; remotePlayers.clear(); screen.classList.add("hidden"); lobby.classList.remove("hidden"); $("start-overlay").classList.remove("hidden"); $("result-overlay").classList.add("hidden"); }
 window.addEventListener("keydown", (event) => { if (["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(event.code)) event.preventDefault(); keys.add(event.code); if (event.code === "Space" && running) ability(); }); window.addEventListener("keyup", (event) => keys.delete(event.code));
