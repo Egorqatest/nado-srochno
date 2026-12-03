@@ -25,7 +25,7 @@ let chosen = null, socket = null, clientId = null, roomCode = null, positionSent
 const roleButtons = [], remotePlayers = new Map(), claimedRoles = new Set();
 if (roomFromUrl) roomInput.value = roomFromUrl.toUpperCase().slice(0, 6);
 roles.forEach((role) => { const button = document.createElement("button"); button.className = "character"; button.setAttribute("aria-pressed", "false"); button.innerHTML = `<span class="avatar">${role.icon}</span><strong>${role.name}</strong><small>${role.role.toUpperCase()}</small>`; button.onclick = () => selectRole(role, button); grid.append(button); roleButtons.push(button); });
-function selectRole(role, button) { if (claimedRoles.has(role.id) && chosen?.id !== role.id) return; chosen = role; [...grid.children].forEach((item) => item.setAttribute("aria-pressed", "false")); button.setAttribute("aria-pressed", "true"); $("selected-status").textContent = `${role.name} · ${role.role}`; startButton.disabled = false; if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: "claim-role", roleId: role.id })); }
+function selectRole(role, button) { if (claimedRoles.has(role.id) && chosen?.id !== role.id) return; chosen = role; try { sessionStorage.setItem("nado-role-id", String(role.id)); } catch {} [...grid.children].forEach((item) => item.setAttribute("aria-pressed", "false")); button.setAttribute("aria-pressed", "true"); $("selected-status").textContent = `${role.name} · ${role.role}`; startButton.disabled = false; if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: "claim-role", roleId: role.id })); }
 function setRoomStatus(message, state = "") { roomStatus.textContent = message; roomStatus.className = `room-status ${state}`; }
 function createCode() { return Array.from({ length: 6 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join(""); }
 function scheduleReconnect() { clearTimeout(reconnectTimer); const delay = Math.min(1000 * 2 ** reconnectAttempt, 8000); reconnectAttempt++; setRoomStatus(`Связь потеряна · повтор через ${Math.ceil(delay / 1000)} с`, "error"); reconnectTimer = setTimeout(() => connectRoom(true), delay); }
@@ -35,6 +35,7 @@ function applySnapshot(game) { networkGame = game; if (game.status === "playing"
 roomButton.onclick = () => { if (!roomInput.value.trim()) roomInput.value = createCode(); connectRoom(); };
 roomInput.addEventListener("input", () => { roomInput.value = roomInput.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6); });
 roomInput.addEventListener("keydown", (event) => { if (event.key === "Enter") connectRoom(); });
+if (roomFromUrl) { try { const savedRoleId = Number(sessionStorage.getItem("nado-role-id")); if (Number.isInteger(savedRoleId) && roles[savedRoleId]) { selectRole(roles[savedRoleId], roleButtons[savedRoleId]); queueMicrotask(() => connectRoom(true)); } } catch {} }
 function openGame() { lobby.classList.add("hidden"); screen.classList.remove("hidden"); $("ability-hint").textContent = `${chosen.icon} ${chosen.ability}`; drawIdle(); }
 startButton.onclick = openGame;
 
