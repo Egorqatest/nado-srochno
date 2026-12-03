@@ -12,7 +12,7 @@ const enemies = {
   edc: { name:"edc-service", icon:"🖨", color:"#9d8ce4", hp:75, speed:37, size:24, score:30 },
   payments: { name:"external-payments", icon:"🪿", color:"#5bbaa1", hp:85, speed:60, size:25, score:40 },
   bug: { name:"bug", icon:"🐛", color:"#9d8ce4", hp:15, speed:115, size:12, score:7 },
-  boss: { name:"extra-education", icon:"📚", color:"#ef5b62", hp:920, speed:30, size:58, score:1000 }
+  boss: { name:"extra-education", icon:"📚", color:"#ef5b62", hp:1600, speed:30, size:58, score:1000 }
 };
 
 const $ = (id) => document.getElementById(id);
