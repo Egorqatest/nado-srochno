@@ -1,3 +1,3 @@
-// После деплоя Cloudflare Worker вставьте сюда его URL.
-// Сервер комнат и авторитетного игрового состояния.
-window.NADO_SERVER_URL = "https://nado-srochno-game.sky-reptile.workers.dev";
+// Сетевые комнаты работают прямо между браузерами через PeerJS/WebRTC.
+// Cloudflare Worker и URL сервера для игры больше не используются.
+window.NADO_P2P = true;

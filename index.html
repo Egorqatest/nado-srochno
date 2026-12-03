@@ -37,7 +37,7 @@
           </div>
           <div class="room-bar">
             <label for="room-code">Комната</label>
-            <input id="room-code" maxlength="6" autocomplete="off" spellcheck="false" placeholder="AB12CD" aria-label="Код комнаты" />
+            <input id="room-code" maxlength="64" autocomplete="off" spellcheck="false" placeholder="создастся автоматически" aria-label="Комната" />
             <button id="room-button" type="button">СОЗДАТЬ</button>
           </div>
           <button id="share-link" class="share-link hidden" type="button">СКОПИРОВАТЬ ССЫЛКУ</button>
@@ -66,7 +66,7 @@
         <div class="controls"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> движение</span><span><kbd>Пробел</kbd> способность</span><span id="ability-hint">—</span></div>
       </section>
     </main>
-    <script src="config.js?v=20261202-2029"></script>
-    <script type="module" src="game.js?v=20261203-0008"></script>
+    <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+    <script type="module" src="game.js?v=20261203-0010"></script>
   </body>
 </html>
