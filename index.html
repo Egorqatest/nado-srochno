@@ -40,7 +40,8 @@
             <input id="room-code" maxlength="6" autocomplete="off" spellcheck="false" placeholder="AB12CD" aria-label="Код комнаты" />
             <button id="room-button" type="button">СОЗДАТЬ</button>
           </div>
-          <p id="room-status" class="room-status">Локальная тренировка · подключите сервер для общей комнаты</p>
+          <button id="share-link" class="share-link hidden" type="button">СКОПИРОВАТЬ ССЫЛКУ</button>
+          <p id="room-status" class="room-status">Создайте комнату — ссылка для команды появится сразу.</p>
           <div id="character-grid" class="character-grid" aria-label="Выбор персонажа"></div>
           <button id="start-button" class="primary-button" disabled>НАЧАТЬ ОПЕРАЦИЮ <span>↗</span></button>
           <p class="hint">Выберите свободного персонажа. В сетевой комнате его нельзя забрать одновременно с кем-то ещё.</p>
@@ -65,7 +66,6 @@
         <div class="controls"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> движение</span><span><kbd>Пробел</kbd> способность</span><span id="ability-hint">—</span></div>
       </section>
     </main>
-    <script src="config.js?v=20261202-2029"></script>
-    <script type="module" src="game.js?v=20261203-0006"></script>
+    <script type="module" src="game.js?v=20261203-0007"></script>
   </body>
 </html>
