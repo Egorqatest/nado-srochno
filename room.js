@@ -4,8 +4,8 @@ const PEER_CDN = "https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js";
 const PEER_SERVER = Object.freeze({
   host: "nado-srochno-peer.onrender.com",
   port: 443,
-  // The `peer` package mounts its own `/peerjs` API below this service path.
-  path: "/peerjs/peerjs",
+  // PeerJS appends its `/peerjs` API route to this service path.
+  path: "/peerjs",
   secure: true,
 });
 const MAX_PLAYERS = 12;
