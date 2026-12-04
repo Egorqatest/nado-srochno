@@ -1,5 +1,6 @@
 import { P2PRoom } from "./room.js?v=20261204-1538";
 
+const CLIENT_VERSION = "20261204-1550";
 const roles = [
   ["Иван", "Backend", "🦵", "Ногой в прод", "melee", "#ff9f68"], ["Владимир", "Backend", "🦵", "Ногой в прод", "melee", "#ff9f68"], ["Даниил", "Backend", "🦵", "Ногой в прод", "melee", "#ff9f68"],
   ["Константин", "Frontend", "👊", "Кулак правок", "melee", "#66b9ee"], ["Мирон", "Frontend", "👊", "Кулак правок", "melee", "#66b9ee"], ["Сергей", "Frontend", "👊", "Кулак правок", "melee", "#66b9ee"],
@@ -30,7 +31,7 @@ if (roomFromUrl) roomInput.value = "по ссылке";
 roles.forEach((role) => { const button = document.createElement("button"); button.className = "character"; button.setAttribute("aria-pressed", "false"); button.innerHTML = `<span class="avatar">${role.icon}</span><strong>${role.name}</strong><small>${role.role.toUpperCase()}</small>`; button.onclick = () => selectRole(role, button); grid.append(button); roleButtons.push(button); });
 function selectRole(role, button) { if (claimedRoles.has(role.id) && chosen?.id !== role.id) return; chosen = role; try { sessionStorage.setItem("nado-role-id", String(role.id)); } catch {} [...grid.children].forEach((item) => item.setAttribute("aria-pressed", "false")); button.setAttribute("aria-pressed", "true"); $("selected-status").textContent = `${role.name} · ${role.role}`; startButton.disabled = false; if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: "claim-role", roleId: role.id })); }
 function setRoomStatus(message, state = "") { roomStatus.textContent = message; roomStatus.className = `room-status ${state}`; }
-function inviteLink(code = roomCode) { const url = new URL(location.href); url.search = "v=20261203-0012"; url.hash = new URLSearchParams({ room: code }); return url.href; }
+function inviteLink(code = roomCode) { const url = new URL(location.href); url.search = `v=${CLIENT_VERSION}`; url.hash = new URLSearchParams({ room: code }); return url.href; }
 async function copyInviteLink() { try { await navigator.clipboard.writeText(inviteLink()); setRoomStatus("Ссылка скопирована — отправьте её команде.", "online"); } catch { window.prompt("Скопируйте ссылку комнаты:", inviteLink()); } }
 function configureInviteMode() { if (!roomFromUrl) return; roomInput.readOnly = true; roomButton.textContent = "ВОЙТИ В КОМНАТУ"; roomButton.disabled = false; setRoomStatus("Нажмите «Войти в комнату», чтобы подключиться к ведущему."); }
 function localSocket(send, close=()=>{}) { return { readyState: WebSocket.OPEN, send: raw => send(JSON.parse(raw)), close }; }
