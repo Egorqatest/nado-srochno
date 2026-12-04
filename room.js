@@ -1,4 +1,12 @@
 const PEER_CDN = "https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js";
+// Our own free Render service only performs WebRTC signalling. Game traffic
+// stays directly between the host browser and its guests.
+const PEER_SERVER = Object.freeze({
+  host: "nado-srochno-peer.onrender.com",
+  port: 443,
+  path: "/peerjs",
+  secure: true,
+});
 const MAX_PLAYERS = 12;
 
 let peerLibrary;
@@ -24,7 +32,7 @@ export class P2PRoom {
   }
   get roster() { return [...this.players.values()].map(({ clientId, slot, roleId, ready }) => ({ clientId, slot, roleId, ready })); }
   async host() {
-    await loadPeer(); this.isHost = true; const peer = this.peer = new window.Peer();
+    await loadPeer(); this.isHost = true; const peer = this.peer = new window.Peer(PEER_SERVER);
     peer.on("open", id => {
       if (this.peer !== peer || this.closed) return;
       this.roomId = id; this.slot = 0; this.players.set(this.clientId, { clientId:this.clientId, slot:0, roleId:null, ready:false });
@@ -35,7 +43,7 @@ export class P2PRoom {
     peer.on("disconnected", () => { if (this.peer === peer && !this.closed) this.onStatus("Сервис приглашений недоступен. Пересоздайте комнату для новых участников.", "error"); });
   }
   async join(roomId) {
-    await loadPeer(); this.roomId = roomId; const peer = this.peer = new window.Peer();
+    await loadPeer(); this.roomId = roomId; const peer = this.peer = new window.Peer(PEER_SERVER);
     peer.on("open", () => {
       if (this.peer !== peer || this.closed) return;
       const connection = this.connection = peer.connect(roomId, { reliable:true, metadata:{ clientId:this.clientId } });
