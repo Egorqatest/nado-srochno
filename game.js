@@ -1,6 +1,6 @@
-import { P2PRoom } from "./room.js?v=20261204-1538";
+import { P2PRoom } from "./room.js?v=20261204-1605";
 
-const CLIENT_VERSION = "20261204-1550";
+const CLIENT_VERSION = "20261204-1605";
 const roles = [
   ["Иван", "Backend", "🦵", "Ногой в прод", "melee", "#ff9f68"], ["Владимир", "Backend", "🦵", "Ногой в прод", "melee", "#ff9f68"], ["Даниил", "Backend", "🦵", "Ногой в прод", "melee", "#ff9f68"],
   ["Константин", "Frontend", "👊", "Кулак правок", "melee", "#66b9ee"], ["Мирон", "Frontend", "👊", "Кулак правок", "melee", "#66b9ee"], ["Сергей", "Frontend", "👊", "Кулак правок", "melee", "#66b9ee"],

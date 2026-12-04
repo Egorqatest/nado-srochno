@@ -7,6 +7,15 @@ const PEER_SERVER = Object.freeze({
   // PeerJS appends its `/peerjs` API route to this service path.
   path: "/peerjs",
   secure: true,
+  config: {
+    iceServers: [
+      { urls: "stun:stun.relay.metered.ca:80" },
+      { urls: "turn:global.relay.metered.ca:80", username: "053b66d96037e3c1dbbfa43", credential: "J5ti+ap2imblRHzr" },
+      { urls: "turn:global.relay.metered.ca:80?transport=tcp", username: "053b66d96037e3c1dbbfa43", credential: "J5ti+ap2imblRHzr" },
+      { urls: "turn:global.relay.metered.ca:443", username: "053b66d96037e3c1dbbfa43", credential: "J5ti+ap2imblRHzr" },
+      { urls: "turns:global.relay.metered.ca:443?transport=tcp", username: "053b66d96037e3c1dbbfa43", credential: "J5ti+ap2imblRHzr" },
+    ],
+  },
 });
 const MAX_PLAYERS = 12;
 
