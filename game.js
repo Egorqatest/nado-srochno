@@ -1,4 +1,4 @@
-import { P2PRoom } from "./room.js";
+import { P2PRoom } from "./room.js?v=20261204-1530";
 
 const roles = [
   ["Иван", "Backend", "🦵", "Ногой в прод", "melee", "#ff9f68"], ["Владимир", "Backend", "🦵", "Ногой в прод", "melee", "#ff9f68"], ["Даниил", "Backend", "🦵", "Ногой в прод", "melee", "#ff9f68"],
