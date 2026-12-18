@@ -8,6 +8,10 @@ const PEER_SERVER = Object.freeze({
   path: "/peerjs",
   secure: true,
   config: {
+    // A direct browser-to-browser route is frequently blocked by office NATs.
+    // Relay every game connection through TURN so guests on different networks
+    // use the same reliable path instead of waiting for an ICE direct route.
+    iceTransportPolicy: "relay",
     iceServers: [
       { urls: "stun:stun.relay.metered.ca:80" },
       { urls: "turn:global.relay.metered.ca:80", username: "053b66d96037e3c1dbbfa43", credential: "J5ti+ap2imblRHzr" },
