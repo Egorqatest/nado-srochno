@@ -34,11 +34,11 @@ function loadPeer() {
 
 /** Browser-hosted room: the host is authoritative for lobby and game actions. */
 export class P2PRoom {
-  constructor({ onLobby, onHostAction, onMessage, onStatus, onClosed }) {
+  constructor({ onLobby, onHostAction, onMessage, onStatus, onClosed, onConnected }) {
     this.onLobby = onLobby; this.onHostAction = onHostAction; this.onMessage = onMessage;
-    this.onStatus = onStatus; this.onClosed = onClosed;
+    this.onStatus = onStatus; this.onClosed = onClosed; this.onConnected = onConnected;
     this.peer = null; this.clients = new Map(); this.players = new Map(); this.lastState = null;
-    this.clientId = crypto.randomUUID(); this.slot = null; this.isHost = false; this.connection = null; this.closed = false;
+    this.clientId = crypto.randomUUID(); this.slot = null; this.isHost = false; this.connection = null; this.closed = false; this.connected = false; this.connectTimer = null; this.connectFailed = false;
   }
   get roster() { return [...this.players.values()].map(({ clientId, slot, roleId, ready }) => ({ clientId, slot, roleId, ready })); }
   async host() {
@@ -47,6 +47,7 @@ export class P2PRoom {
       if (this.peer !== peer || this.closed) return;
       this.roomId = id; this.slot = 0; this.players.set(this.clientId, { clientId:this.clientId, slot:0, roleId:null, ready:false });
       this.onStatus("Комната создана в вашем браузере · игроков: 1/12", "online"); this.emitLobby();
+      this.markConnected();
     });
     peer.on("connection", connection => { if (this.peer === peer && !this.closed) this.accept(connection); else connection.close(); });
     peer.on("error", () => { if (this.peer === peer && !this.closed) this.onStatus("Не удалось создать комнату. Попробуйте ещё раз.", "error"); });
@@ -56,14 +57,26 @@ export class P2PRoom {
     await loadPeer(); this.roomId = roomId; const peer = this.peer = new window.Peer(PEER_SERVER);
     peer.on("open", () => {
       if (this.peer !== peer || this.closed) return;
+      this.onStatus("Сигнальный сервер доступен. Соединяюсь с ведущим…");
       const connection = this.connection = peer.connect(roomId, { reliable:true, metadata:{ clientId:this.clientId } });
-      connection.on("open", () => this.onStatus("Связь с ведущим есть.", "online"));
+      this.connectTimer = setTimeout(() => {
+        if (!connection.open && !this.closed) {
+          this.connectFailed = true;
+          this.onStatus("Не удалось построить WebRTC-связь с ведущим. Проверьте VPN/корпоративную сеть и создайте новую комнату.", "error");
+          connection.close();
+        }
+      }, 30000);
+      connection.on("open", () => {
+        clearTimeout(this.connectTimer); this.connectTimer = null;
+        this.onStatus("Связь с ведущим есть.", "online"); this.markConnected();
+      });
       connection.on("data", message => this.receive(message));
       const lost = () => this.closeFromHost();
       connection.on("close", lost); connection.on("error", lost);
     });
     peer.on("error", () => { if (this.peer === peer && !this.closed) this.onStatus("Не удалось подключиться к комнате. Проверьте ссылку и сеть.", "error"); });
   }
+  markConnected() { if (this.connected) return; this.connected = true; this.onConnected?.(); }
   accept(connection) {
     connection.on("open", () => {
       if (this.clients.size >= MAX_PLAYERS - 1) { this.send(connection, { type:"full" }); setTimeout(() => connection.close(), 100); return; }
@@ -116,9 +129,9 @@ export class P2PRoom {
   }
   applyLobby(lobby) { this.players = new Map(lobby.players.map(player => [player.clientId, player])); this.onLobby(lobby); }
   remove(connection) { const player=this.clients.get(connection); if (!player) return; this.clients.delete(connection); this.players.delete(player.clientId); this.emitLobby(); }
-  closeFromHost() { if (!this.isHost) { this.onStatus("Связь с ведущим потеряна. Войдите в новую комнату.", "error"); this.onClosed?.(); } }
+  closeFromHost() { if (!this.isHost && !this.closed && !this.connectFailed) { clearTimeout(this.connectTimer); this.onStatus("Связь с ведущим потеряна. Войдите в новую комнату.", "error"); this.onClosed?.(); } }
   close() {
-    if (this.closed) return; this.closed=true;
+    if (this.closed) return; this.closed=true; clearTimeout(this.connectTimer);
     if (this.isHost) {
       const clients = [...this.clients.keys()];
       this.broadcast({ type:"hostClosed" });
